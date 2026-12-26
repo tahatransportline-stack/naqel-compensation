@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAQEL COMPENSATION | خط الناقل</title>
+<style>
+:root{--accent:#1e6fd9;--accent2:#1858ad;--accent-soft:#e6f0fd;--navy:#19192d;--ink:#27283a;--muted:#77798b;--bg:#f3f4f7;--line:#e8e9ee;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+.top{height:76px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;box-shadow:0 3px 14px #14142622}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:74px;height:40px;object-fit:contain;background:#fff;border-radius:7px;padding:3px}.brand b{font-size:16px}.brand small{display:block;color:#c7c7d3;font-size:11px;margin-top:5px}
+.topright{display:flex;align-items:center;gap:20px}.pill{border:1px solid #ffffff30;border-radius:22px;padding:10px 15px;color:#e8e8ef;font-size:12px}
+.nav{background:var(--accent);display:flex;gap:4px;padding:0 20px;min-height:54px;align-items:center;overflow:auto}.nav button{background:transparent;border:0;color:white;padding:17px 15px;font: bold 13px Tahoma;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent}.nav button.active,.nav button:hover{background:var(--accent2);border-bottom-color:#fff}
+.wrap{max-width:1440px;margin:26px auto;padding:0 22px}.welcome{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:15px}.welcome h1{font-size:22px;margin:0 0 8px}.welcome p{margin:0;color:var(--muted);font-size:13px}.primary{border:0;background:var(--accent);color:#fff;padding:13px 19px;border-radius:9px;font: bold 13px Tahoma;cursor:pointer;box-shadow:0 5px 12px #1e6fd924}.primary:hover{background:var(--accent2)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}.card{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 3px 12px #20203a08}.metric{display:flex;justify-content:space-between;align-items:center}.metric span{color:var(--muted);font-size:13px}.bubble{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:var(--accent-soft);color:var(--accent)}.num{font-size:27px;font-weight:bold;margin-top:16px}.sub{font-size:11px;color:#888;margin-top:5px}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{background:var(--white);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 3px 12px #20203a08}.panelhead{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelhead h3{margin:0;font-size:15px}.panelhead a{font-size:12px;color:var(--accent);text-decoration:none}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:right;padding:14px 18px;border-bottom:1px solid var(--line);font-size:12px}th{color:#77798b;background:var(--th);font-weight:normal}td{color:var(--ink)}.status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;background:#fff4df;color:#a66a00}.status.ok{background:#e8f7ee;color:#21824a}.status.no{background:#fdebed;color:#b4232b}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}.quick button{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:15px;text-align:right;cursor:pointer;font:13px Tahoma;color:var(--ink)}.quick button:hover{border-color:var(--accent);background:var(--accent-soft)}.quick strong{display:block;margin-bottom:7px}.quick small{color:#888}.activity{padding:4px 18px 16px}.activity div{padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}.activity small{display:block;color:#999;margin-top:5px}
+.page{display:none}.page.active{display:block}.empty{padding:35px;text-align:center;color:#888;font-size:13px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.top{padding:0 14px}.wrap{padding:0 13px}.welcome{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.num{font-size:22px}.brand b{font-size:13px}.pill{display:none}.nav{padding:0 6px}.nav button{padding:15px 11px;font-size:12px}}
+
+:root{--th:#fafafd;color-scheme:light}
+[data-theme="dark"]{--bg:#12131c;--white:#1c1d2b;--ink:#e6e7ee;--muted:#9a9cb0;--line:#2c2d3f;--navy:#0d0e17;--accent-soft:#1d2d4a;--th:#23243a;color-scheme:dark}
+.themebtn{background:transparent;border:1px solid #ffffff30;color:#fff;border-radius:22px;padding:9px 14px;cursor:pointer;font:13px Tahoma}
+.themebtn:hover{background:#ffffff18}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:22px 0 30px}
+#login{position:fixed;inset:0;z-index:1000;background:var(--bg);display:grid;place-items:center;padding:20px}
+body:not(.locked) #login{display:none}
+body.locked .top,body.locked .nav,body.locked main,body.locked .foot{display:none}
+.loginbox{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:380px;box-shadow:0 10px 30px #00000018}
+.loginbox h2{margin:0 0 6px;font-size:20px;color:var(--ink)}
+.loginbox p{margin:0 0 18px;color:var(--muted);font-size:13px}
+.loginbox label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+.loginbox input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:14px Tahoma;background:var(--bg);color:var(--ink)}
+.loginbox .primary{width:100%;margin-top:18px}
+#loginErr{color:#b4232b;font-size:12px;margin-top:12px;min-height:16px}
+</style></head>
+<body class="locked">
+<div id="login"><div class="loginbox">
+  <h2>تسجيل الدخول</h2><p>نظام التعويضات – خط الناقل</p>
+  <label for="uName">اسم المستخدم</label>
+  <input id="uName" dir="ltr" autocomplete="username">
+  <label for="uPass">كلمة المرور</label>
+  <input id="uPass" type="password" dir="ltr" autocomplete="current-password">
+  <button id="loginBtn" class="primary">دخول</button>
+  <div id="loginErr"></div>
+</div></div>
+<header class="top">
+ <div class="brand"><img src="data:image/png;base64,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" alt="شعار خط الناقل"><div><b>شركة خط الناقل للتوصيل</b><small>نظام إدارة التعويضات والمطالبات</small></div></div>
+ <div class="topright"><button id="themeBtn" class="themebtn" title="تبديل الوضع">🌙</button><div class="pill" id="whoami">مرحباً</div><button id="logoutBtn" class="themebtn">خروج</button><div>◉ &nbsp; 🔔</div></div>
+</header>
+<nav class="nav">
+ <button class="active" data-page="dashboard">⌂ الصفحة الرئيسية</button>
+ <button data-page="claims">▤ معاملات التعويضات</button>
+ <button data-page="new">＋ تسجيل تعويض</button>
+ <button data-page="approvals">☑ الموافقات</button>
+ <button data-page="reports">▥ التقارير</button>
+ <button data-page="archive">▣ الأرشيف</button>
+ <button data-page="users">⚙ المستخدمون</button>
+</nav>
+<main class="wrap">
+<section id="dashboard" class="page active">
+ <div class="welcome"><div><h1>لوحة تحكم التعويضات</h1><p>نظرة عامة على معاملات التعويضات وحالتها داخل الشركة</p></div><button class="primary" onclick="show('new')">＋ تسجيل تعويض جديد</button></div>
+ <div class="cards">
+  <div class="card"><div class="metric"><span>إجمالي المعاملات</span><div class="bubble">▤</div></div><div class="num">0</div><div class="sub">جميع معاملات التعويضات</div></div>
+  <div class="card"><div class="metric"><span>بانتظار الموافقة</span><div class="bubble" style="background:#fff3dc;color:#bd8100">◷</div></div><div class="num">0</div><div class="sub">تحتاج مراجعة الإدارة</div></div>
+  <div class="card"><div class="metric"><span>معاملات مكتملة</span><div class="bubble" style="background:#e8f7ee;color:#21824a">✓</div></div><div class="num">0</div><div class="sub">تمت الموافقة والإغلاق</div></div>
+  <div class="card"><div class="metric"><span>إجمالي مبالغ التعويض</span><div class="bubble" style="background:#eaf2ff;color:#2870c7">د.ع</div></div><div class="num">0</div><div class="sub">الدينار العراقي</div></div>
+ </div>
+ <div class="layout">
+  <div class="panel"><div class="panelhead"><h3>أحدث معاملات التعويضات</h3><a href="#" onclick="show('claims');return false">عرض الكل ←</a></div><div class="tablewrap"><table><thead><tr><th>رقم المعاملة</th><th>رقم الشحنة</th><th>نوع التعويض</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody><tr><td colspan="5" class="empty">لا توجد معاملات بعد. ابدأ بتسجيل أول معاملة تعويض.</td></tr></tbody></table></div></div>
+  <div class="panel"><div class="panelhead"><h3>اختصارات سريعة</h3></div><div class="quick"><button onclick="show('new')"><strong>＋ تسجيل تعويض</strong><small>فتح معاملة جديدة</small></button><button onclick="show('approvals')"><strong>☑ مراجعة الموافقات</strong><small>متابعة المعاملات المعلقة</small></button><button onclick="show('reports')"><strong>▥ التقارير</strong><small>عرض إحصائيات العمل</small></button><button onclick="show('archive')"><strong>▣ الأرشيف</strong><small>البحث عن معاملة سابقة</small></button></div><div class="panelhead"><h3>آخر النشاطات</h3></div><div class="activity"><div>لا توجد نشاطات مسجلة حالياً<small>ستظهر هنا آخر التحديثات على المعاملات</small></div></div></div>
+ </div>
+</section>
+<section id="new" class="page"><div class="welcome"><div><h1>تسجيل معاملة تعويض جديدة</h1><p>إدخال بيانات الشحنة وسبب المطالبة</p></div></div><div class="panel" style="padding:22px"><div class="empty">نموذج تسجيل التعويضات سيتم بناؤه في المرحلة التالية بعد اعتماد تفاصيل الحقول وسير الموافقات.</div></div></section>
+<section id="claims" class="page"><div class="welcome"><div><h1>معاملات التعويضات</h1><p>عرض ومتابعة جميع المطالبات المسجلة</p></div><button class="primary" onclick="show('new')">＋ تسجيل تعويض</button></div><div class="panel"><div class="empty">لا توجد معاملات مسجلة حالياً.</div></div></section>
+<section id="approvals" class="page"><div class="welcome"><div><h1>الموافقات</h1><p>المعاملات التي تنتظر مراجعة مسؤول العمليات أو الإدارة</p></div></div><div class="panel"><div class="empty">لا توجد معاملات بانتظار الموافقة.</div></div></section>
+<section id="reports" class="page"><div class="welcome"><div><h1>التقارير</h1><p>تقارير التعويضات والمبالغ والفروع وأنواع المطالبات</p></div></div><div class="panel"><div class="empty">ستظهر التقارير بعد تسجيل البيانات وربط قاعدة البيانات.</div></div></section>
+<section id="archive" class="page"><div class="welcome"><div><h1>أرشيف التعويضات</h1><p>البحث في المعاملات المغلقة والمحفوظة</p></div></div><div class="panel"><div class="empty">الأرشيف فارغ حالياً.</div></div></section>
+<section id="users" class="page"><div class="welcome"><div><h1>إدارة المستخدمين</h1><p>إدارة الحسابات والأدوار والصلاحيات</p></div></div><div class="panel"><div class="empty">إعدادات المستخدمين والصلاحيات ستضاف عند ربط تسجيل الدخول.</div></div></section>
+</main>
+<footer class="foot">تطوير النظام: طه قيس</footer>
+<script>
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
+const root=document.documentElement,btn=document.getElementById('themeBtn');
+function setTheme(t){
+  root.setAttribute('data-theme',t);
+  btn.textContent=t==='dark'?'☀️':'🌙';
+  try{localStorage.setItem('theme',t)}catch(e){}
+}
+btn.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
+setTheme(saved||'light');
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC7W5WXrDK8KbGB0rdfXgXmNZ9sOBjkDS0",
+  authDomain: "naqel-compensation-dev.firebaseapp.com",
+  projectId: "naqel-compensation-dev",
+  storageBucket: "naqel-compensation-dev.firebasestorage.app",
+  messagingSenderId: "410327818428",
+  appId: "1:410327818428:web:4d7c7341be53d0ba09f0b9"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const roleNames = { developer:'مطور النظام', compensation:'موظف تعويضات', ops:'مسؤول عمليات', admin:'الإدارة' };
+const $ = id => document.getElementById(id);
+
+$('loginBtn').addEventListener('click', async () => {
+  const name = $('uName').value.trim().toLowerCase();
+  const pass = $('uPass').value;
+  $('loginErr').textContent = '';
+  if (!name || !pass) { $('loginErr').textContent = 'اكتب اسم المستخدم وكلمة المرور'; return; }
+  try {
+    await signInWithEmailAndPassword(auth, name + '@naqel.local', pass);
+  } catch (e) {
+    console.log(e.code);
+    $('loginErr').textContent = (e.code === 'auth/invalid-credential')
+      ? 'اسم المستخدم أو كلمة المرور غير صحيحة'
+      : 'خطأ: ' + e.code;
+  }
+});
+
+$('uPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('logoutBtn').addEventListener('click', () => signOut(auth));
+
+onAuthStateChanged(auth, async user => {
+  if (!user) { document.body.classList.add('locked'); return; }
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (!snap.exists() || snap.data().active !== true) {
+      await signOut(auth);
+      $('loginErr').textContent = 'الحساب غير مفعّل أو غير مسجّل بالنظام';
+      return;
+    }
+    const u = snap.data();
+    window.currentUser = { uid: user.uid, ...u };
+    $('whoami').textContent = 'مرحباً، ' + (u.displayName || u.username) + ' (' + roleNames[u.role] + ')';
+    $('uPass').value = '';
+    document.body.classList.remove('locked');
+  } catch (e) {
+    console.log(e.code);
+    await signOut(auth);
+    $('loginErr').textContent = 'تعذّر قراءة بيانات الحساب: ' + e.code;
+  }
+});
+</script>
+</body></html>
