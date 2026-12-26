@@ -33,6 +33,18 @@ body.locked .top,body.locked .nav,body.locked main,body.locked .foot{display:non
 .loginbox input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:14px Tahoma;background:var(--bg);color:var(--ink)}
 .loginbox .primary{width:100%;margin-top:18px}
 #loginErr{color:#b4232b;font-size:12px;margin-top:12px;min-height:16px}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.fgrid .full{grid-column:1/-1}
+.fld label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.fld input,.fld select,.fld textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:13px Tahoma;background:var(--bg);color:var(--ink)}
+.fld textarea{min-height:80px;resize:vertical}
+#causeBox{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer}
+.chk input{width:auto}
+#claimMsg{margin-top:14px;font-size:13px;min-height:18px}
+#claimMsg.ok{color:#21824a}
+#claimMsg.bad{color:#b4232b}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr}}
 </style></head>
 <body class="locked">
 <div id="login"><div class="loginbox">
@@ -71,7 +83,25 @@ body.locked .top,body.locked .nav,body.locked main,body.locked .foot{display:non
   <div class="panel"><div class="panelhead"><h3>اختصارات سريعة</h3></div><div class="quick"><button onclick="show('new')"><strong>＋ تسجيل تعويض</strong><small>فتح معاملة جديدة</small></button><button onclick="show('approvals')"><strong>☑ مراجعة الموافقات</strong><small>متابعة المعاملات المعلقة</small></button><button onclick="show('reports')"><strong>▥ التقارير</strong><small>عرض إحصائيات العمل</small></button><button onclick="show('archive')"><strong>▣ الأرشيف</strong><small>البحث عن معاملة سابقة</small></button></div><div class="panelhead"><h3>آخر النشاطات</h3></div><div class="activity"><div>لا توجد نشاطات مسجلة حالياً<small>ستظهر هنا آخر التحديثات على المعاملات</small></div></div></div>
  </div>
 </section>
-<section id="new" class="page"><div class="welcome"><div><h1>تسجيل معاملة تعويض جديدة</h1><p>إدخال بيانات الشحنة وسبب المطالبة</p></div></div><div class="panel" style="padding:22px"><div class="empty">نموذج تسجيل التعويضات سيتم بناؤه في المرحلة التالية بعد اعتماد تفاصيل الحقول وسير الموافقات.</div></div></section>
+<section id="new" class="page"><div class="welcome"><div><h1>تسجيل معاملة تعويض جديدة</h1><p>إدخال بيانات الشحنة وسبب المطالبة (تحفظ كمسودة)</p></div></div><div class="panel" style="padding:22px">
+<div class="fgrid">
+  <div class="fld"><label for="cName">اسم العميل *</label><input id="cName"></div>
+  <div class="fld"><label for="cBranch">الفرع المنشئ</label><input id="cBranch"></div>
+  <div class="fld"><label for="cLevel">مستوى العميل</label><select id="cLevel"><option>عادي</option><option>مهم</option><option>مميز</option><option>أولى</option></select></div>
+  <div class="fld"><label for="cShip">رقم الشحنة *</label><input id="cShip" dir="ltr" inputmode="numeric"></div>
+  <div class="fld"><label for="cShipDate">تاريخ الشحنة</label><input id="cShipDate" type="date"></div>
+  <div class="fld"><label for="cShipAmt">مبلغ الشحنة (دينار)</label><input id="cShipAmt" type="number" min="0"></div>
+  <div class="fld"><label for="cType">نوع التعويض</label><select id="cType"><option>تلف أو كسر المواد</option><option>فقدان الطلب</option><option>نقص محتويات الطلب</option><option>ضياع الطلب</option><option>تعويض مبالغ مالية</option><option>أخرى</option></select></div>
+  <div class="fld"><label for="cMethod">طريقة التعويض</label><select id="cMethod"><option>تعويض مالي كامل</option><option>تعويض مالي جزئي</option><option>لا يعوض</option></select></div>
+  <div class="fld"><label for="cCompAmt">مبلغ التعويض (دينار)</label><input id="cCompAmt" type="number" min="0"></div>
+  <div class="fld"><label for="cDate">تاريخ المطالبة *</label><input id="cDate" type="date"></div>
+  <div class="fld full"><label for="cReason">سبب التعويض</label><textarea id="cReason"></textarea></div>
+  <div class="fld full"><label>الجهة المسببة (يمكن اختيار أكثر من وحدة)</label><div id="causeBox"></div></div>
+  <div class="fld full"><label class="chk" style="width:fit-content"><input type="checkbox" id="cMain"> التعويض مستحق على الفرع الرئيسي</label></div>
+</div>
+<button id="saveClaim" class="primary" style="margin-top:18px">حفظ كمسودة</button>
+<div id="claimMsg" aria-live="polite"></div>
+</div></section>
 <section id="claims" class="page"><div class="welcome"><div><h1>معاملات التعويضات</h1><p>عرض ومتابعة جميع المطالبات المسجلة</p></div><button class="primary" onclick="show('new')">＋ تسجيل تعويض</button></div><div class="panel"><div class="empty">لا توجد معاملات مسجلة حالياً.</div></div></section>
 <section id="approvals" class="page"><div class="welcome"><div><h1>الموافقات</h1><p>المعاملات التي تنتظر مراجعة مسؤول العمليات أو الإدارة</p></div></div><div class="panel"><div class="empty">لا توجد معاملات بانتظار الموافقة.</div></div></section>
 <section id="reports" class="page"><div class="welcome"><div><h1>التقارير</h1><p>تقارير التعويضات والمبالغ والفروع وأنواع المطالبات</p></div></div><div class="panel"><div class="empty">ستظهر التقارير بعد تسجيل البيانات وربط قاعدة البيانات.</div></div></section>
@@ -95,7 +125,7 @@ setTheme(saved||'light');
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC7W5WXrDK8KbGB0rdfXgXmNZ9sOBjkDS0",
@@ -149,6 +179,47 @@ onAuthStateChanged(auth, async user => {
     await signOut(auth);
     $('loginErr').textContent = 'تعذّر قراءة بيانات الحساب: ' + e.code;
   }
+});
+const causeList = ['فرع','مندوب استلام','مندوب توصيل','مدير','خدمة عملاء','عمليات','مالية','ناقل','غير معروف','ظروف قاهرة','موظف','العميل','الزبون','محطة','الراجع','المتابعة','العمليات الليلية','عوامل جوية','خلل نظام'];
+$('causeBox').innerHTML = causeList.map(c => '<label class="chk"><input type="checkbox" value="' + c + '"> ' + c + '</label>').join('');
+
+let saving = false;
+$('saveClaim').addEventListener('click', async () => {
+  if (saving) return;
+  const msg = $('claimMsg');
+  msg.className = ''; msg.textContent = '';
+  const u = window.currentUser;
+  if (!u || !(u.permissions || []).includes('claims.create')) {
+    msg.className = 'bad'; msg.textContent = 'ما عندك صلاحية تسجيل تعويض'; return;
+  }
+  const v = id => $(id).value.trim();
+  const num = id => $(id).value === '' ? null : Number($(id).value);
+  if (!v('cName') || !v('cShip') || !v('cDate')) {
+    msg.className = 'bad'; msg.textContent = 'عبّي الحقول المطلوبة (*)'; return;
+  }
+  const data = {
+    customerName: v('cName'), originBranch: v('cBranch'), customerLevel: $('cLevel').value,
+    shipmentNo: v('cShip'), shipmentDate: v('cShipDate'), shipmentAmountIQD: num('cShipAmt'),
+    claimType: $('cType').value, claimReason: v('cReason'),
+    compensationMethod: $('cMethod').value, compensationIQD: num('cCompAmt'),
+    claimDate: v('cDate'),
+    causeParties: [...document.querySelectorAll('#causeBox input:checked')].map(x => x.value),
+    dueOnMainBranch: $('cMain').checked,
+    stage: 'draft', deleted: false,
+    createdBy: u.uid, createdAt: serverTimestamp(),
+    history: [{ stage: 'draft', by: u.uid, at: Date.now(), note: 'تم إنشاء المسودة' }]
+  };
+  saving = true;
+  try {
+    await addDoc(collection(db, 'claims'), data);
+    msg.className = 'ok'; msg.textContent = 'تم حفظ المسودة';
+    document.querySelectorAll('#new input:not([type=checkbox]), #new textarea').forEach(el => el.value = '');
+    document.querySelectorAll('#new input[type=checkbox]').forEach(el => el.checked = false);
+  } catch (e) {
+    console.log(e.code);
+    msg.className = 'bad'; msg.textContent = 'تعذّر الحفظ: ' + e.code;
+  }
+  saving = false;
 });
 </script>
 </body></html>
