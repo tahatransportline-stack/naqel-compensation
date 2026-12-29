@@ -45,6 +45,32 @@ body.locked .top,body.locked .nav,body.locked main,body.locked .foot{display:non
 #claimMsg.ok{color:#21824a}
 #claimMsg.bad{color:#b4232b}
 @media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--ink);border-radius:20px;padding:5px 6px 5px 12px;font-size:12px}
+.chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1}
+.rowadd{display:flex;gap:8px}
+.rowadd .themebtn{color:var(--ink);border-color:var(--line)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--accent-soft)}
+.dlg{display:none;position:fixed;inset:0;z-index:900;background:#0009;place-items:center;padding:16px}
+.dlg.open{display:grid}
+.dlgbox{background:var(--white);color:var(--ink);border-radius:14px;padding:22px;width:100%;max-width:760px;max-height:88vh;overflow:auto}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kvi{background:var(--bg);border-radius:9px;padding:10px;font-size:12px}
+.kvi span{display:block;color:var(--muted);margin-bottom:4px}
+.hist{font-size:12px;padding-right:18px}
+.mut{color:var(--muted);font-size:12px;margin-top:10px}
+@media(max-width:700px){.kv{grid-template-columns:1fr}}
+.ghost{color:var(--ink);border:1px solid var(--line)}
+.nav{overflow:visible;flex-wrap:wrap}
+.dd{position:relative}
+.ddt{color:#fff;padding:17px 15px;font:bold 13px Tahoma;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent;user-select:none}
+.dd:hover>.ddt,.dd.open>.ddt,.dd:has(.menu button.active)>.ddt{background:var(--accent2);border-bottom-color:#fff}
+.menu{display:none;position:absolute;top:100%;right:0;min-width:190px;background:var(--white);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #00000030;z-index:50;padding:6px}
+.dd:hover .menu,.dd.open .menu{display:block}
+.nav .menu button{display:block;width:100%;text-align:right;color:var(--ink);padding:11px 12px;border:0;border-radius:7px;font:13px Tahoma;background:transparent}
+.nav .menu button:hover,.nav .menu button.active{background:var(--accent-soft);border-bottom-color:transparent}
 </style></head>
 <body class="locked">
 <div id="login"><div class="loginbox">
@@ -62,7 +88,7 @@ body.locked .top,body.locked .nav,body.locked main,body.locked .foot{display:non
 </header>
 <nav class="nav">
  <button class="active" data-page="dashboard">⌂ الصفحة الرئيسية</button>
- <button data-page="claims">▤ معاملات التعويضات</button>
+ <div class="dd"><div class="ddt" tabindex="0">▤ معاملات التعويضات ▾</div><div class="menu"><button data-page="claims">كل التعويضات</button><button data-page="deleted" data-perm="claims.delete">المحذوفة</button><button data-page="import" data-perm="claims.import">رفع Excel</button></div></div>
  <button data-page="new">＋ تسجيل تعويض</button>
  <button data-page="approvals">☑ الموافقات</button>
  <button data-page="reports">▥ التقارير</button>
@@ -83,27 +109,45 @@ body.locked .top,body.locked .nav,body.locked main,body.locked .foot{display:non
   <div class="panel"><div class="panelhead"><h3>اختصارات سريعة</h3></div><div class="quick"><button onclick="show('new')"><strong>＋ تسجيل تعويض</strong><small>فتح معاملة جديدة</small></button><button onclick="show('approvals')"><strong>☑ مراجعة الموافقات</strong><small>متابعة المعاملات المعلقة</small></button><button onclick="show('reports')"><strong>▥ التقارير</strong><small>عرض إحصائيات العمل</small></button><button onclick="show('archive')"><strong>▣ الأرشيف</strong><small>البحث عن معاملة سابقة</small></button></div><div class="panelhead"><h3>آخر النشاطات</h3></div><div class="activity"><div>لا توجد نشاطات مسجلة حالياً<small>ستظهر هنا آخر التحديثات على المعاملات</small></div></div></div>
  </div>
 </section>
-<section id="new" class="page"><div class="welcome"><div><h1>تسجيل معاملة تعويض جديدة</h1><p>إدخال بيانات الشحنة وسبب المطالبة (تحفظ كمسودة)</p></div></div><div class="panel" style="padding:22px">
+<section id="new" class="page"><div class="welcome"><div><h1>تسجيل معاملة تعويض جديدة</h1><p>رقم الاستمارة يتولد تلقائياً عند الحفظ (تحفظ كمسودة)</p></div></div><div class="panel" style="padding:22px">
 <div class="fgrid">
   <div class="fld"><label for="cName">اسم العميل *</label><input id="cName"></div>
-  <div class="fld"><label for="cBranch">الفرع المنشئ</label><input id="cBranch"></div>
+  <div class="fld"><label for="cPhone">رقم الهاتف</label><input id="cPhone" dir="ltr" inputmode="tel"></div>
+  <div class="fld"><label for="cBranch">الفرع المنشئ</label><input id="cBranch" list="brList" autocomplete="off"></div>
   <div class="fld"><label for="cLevel">مستوى العميل</label><select id="cLevel"><option>عادي</option><option>مهم</option><option>مميز</option><option>أولى</option></select></div>
   <div class="fld"><label for="cShip">رقم الشحنة *</label><input id="cShip" dir="ltr" inputmode="numeric"></div>
   <div class="fld"><label for="cShipDate">تاريخ الشحنة</label><input id="cShipDate" type="date"></div>
   <div class="fld"><label for="cShipAmt">مبلغ الشحنة (دينار)</label><input id="cShipAmt" type="number" min="0"></div>
+  <div class="fld"><label for="cShipUsd">مبلغ الشحنة (دولار)</label><input id="cShipUsd" type="number" min="0"></div>
   <div class="fld"><label for="cType">نوع التعويض</label><select id="cType"><option>تلف أو كسر المواد</option><option>فقدان الطلب</option><option>نقص محتويات الطلب</option><option>ضياع الطلب</option><option>تعويض مبالغ مالية</option><option>أخرى</option></select></div>
   <div class="fld"><label for="cMethod">طريقة التعويض</label><select id="cMethod"><option>تعويض مالي كامل</option><option>تعويض مالي جزئي</option><option>لا يعوض</option></select></div>
   <div class="fld"><label for="cCompAmt">مبلغ التعويض (دينار)</label><input id="cCompAmt" type="number" min="0"></div>
+  <div class="fld"><label for="cCompUsd">مبلغ التعويض (دولار)</label><input id="cCompUsd" type="number" min="0"></div>
   <div class="fld"><label for="cDate">تاريخ المطالبة *</label><input id="cDate" type="date"></div>
-  <div class="fld full"><label for="cReason">سبب التعويض</label><textarea id="cReason"></textarea></div>
+  <div class="fld"><label for="cInv">اسم المحقق</label><input id="cInv"></div>
+  <div class="fld"><label for="cOk">هل الشحنة قابلة للتعويض؟</label><select id="cOk"><option>نعم</option><option>لا</option></select></div>
+  <div class="fld full"><label for="cReason">سبب التعويض (الأصلي)</label><textarea id="cReason"></textarea></div>
+  <div class="fld full"><label for="cReason2">سبب التعويض (المعدل)</label><textarea id="cReason2"></textarea></div>
   <div class="fld full"><label>الجهة المسببة (يمكن اختيار أكثر من وحدة)</label><div id="causeBox"></div></div>
+  <div class="fld full"><label for="brIn">الفرع المتسبب (اكتب للبحث، ثم اضغط إضافة)</label><div class="rowadd"><input id="brIn" list="brList" autocomplete="off"><button type="button" id="brAdd" class="themebtn">إضافة</button></div><div id="brChips" class="chips"></div><datalist id="brList"></datalist></div>
+  <div class="fld full"><label for="cNotes">ملاحظات الجهة المسببة</label><textarea id="cNotes"></textarea></div>
   <div class="fld full"><label class="chk" style="width:fit-content"><input type="checkbox" id="cMain"> التعويض مستحق على الفرع الرئيسي</label></div>
 </div>
 <button id="saveClaim" class="primary" style="margin-top:18px">حفظ كمسودة</button>
 <div id="claimMsg" aria-live="polite"></div>
 </div></section>
-<section id="claims" class="page"><div class="welcome"><div><h1>معاملات التعويضات</h1><p>عرض ومتابعة جميع المطالبات المسجلة</p></div><button class="primary" onclick="show('new')">＋ تسجيل تعويض</button></div><div class="panel"><div class="empty">لا توجد معاملات مسجلة حالياً.</div></div></section>
-<section id="approvals" class="page"><div class="welcome"><div><h1>الموافقات</h1><p>المعاملات التي تنتظر مراجعة مسؤول العمليات أو الإدارة</p></div></div><div class="panel"><div class="empty">لا توجد معاملات بانتظار الموافقة.</div></div></section>
+<section id="claims" class="page"></section>
+<section id="deleted" class="page"></section>
+<section id="import" class="page"><div class="welcome"><div><h1>رفع Excel</h1><p>استيراد التعويضات القديمة من ملف إكسل (قراءة ومعاينة وفحص)</p></div></div>
+<div class="panel" style="padding:20px"><div class="fgrid">
+  <div class="fld"><label for="imFile">ملف Excel (.xlsx)</label><input id="imFile" type="file" accept=".xlsx,.xls"></div>
+  <div class="fld"><label for="imSheet">الورقة</label><select id="imSheet"></select></div>
+</div>
+<div id="imSummary" class="kv" style="margin-top:16px"></div>
+<div id="imWarn" class="mut"></div></div>
+<div class="panel" style="margin-top:16px"><div class="panelhead"><h3>معاينة أول 15 سجل</h3></div><div class="tablewrap"><table><thead><tr><th>السطر</th><th>العميل</th><th>رقم الشحنة</th><th>تاريخ المطالبة</th><th>مبلغ التعويض (د.ع)</th><th>الحالة بعد الاستيراد</th><th>الفحص</th></tr></thead><tbody id="imBody"><tr><td colspan="7" class="empty">اختر ملفاً لمعاينته</td></tr></tbody></table></div></div>
+</section>
+<div id="dlg" class="dlg"><div class="dlgbox" id="dlgBox"></div></div><section id="approvals" class="page"><div class="welcome"><div><h1>الموافقات</h1><p>المعاملات التي تنتظر مراجعة مسؤول العمليات أو الإدارة</p></div></div><div class="panel"><div class="empty">لا توجد معاملات بانتظار الموافقة.</div></div></section>
 <section id="reports" class="page"><div class="welcome"><div><h1>التقارير</h1><p>تقارير التعويضات والمبالغ والفروع وأنواع المطالبات</p></div></div><div class="panel"><div class="empty">ستظهر التقارير بعد تسجيل البيانات وربط قاعدة البيانات.</div></div></section>
 <section id="archive" class="page"><div class="welcome"><div><h1>أرشيف التعويضات</h1><p>البحث في المعاملات المغلقة والمحفوظة</p></div></div><div class="panel"><div class="empty">الأرشيف فارغ حالياً.</div></div></section>
 <section id="users" class="page"><div class="welcome"><div><h1>إدارة المستخدمين</h1><p>إدارة الحسابات والأدوار والصلاحيات</p></div></div><div class="panel"><div class="empty">إعدادات المستخدمين والصلاحيات ستضاف عند ربط تسجيل الدخول.</div></div></section>
@@ -122,10 +166,12 @@ btn.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dar
 let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
 setTheme(saved||'light');
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs, updateDoc, arrayUnion, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
 
 const firebaseConfig = {
   apiKey: "AIzaSyC7W5WXrDK8KbGB0rdfXgXmNZ9sOBjkDS0",
@@ -180,8 +226,26 @@ onAuthStateChanged(auth, async user => {
     $('loginErr').textContent = 'تعذّر قراءة بيانات الحساب: ' + e.code;
   }
 });
+const branchList = ["بغداد - المحمودية","خضر - ديالى","ابو نور - الناصرية","مشاوير البصرة","ابراهيم الحلي - الديوانية","فاضل ورد - كربلاء","محمد - السماوة","ريباز - اربيل","مازن - دهوك","بوينت - وسام بصرة","سيوان - كركوك","عمر - كركوك","الامتياز - الكوت","خالد - الانبار","عبود - الموصل","ايهاب - النجف","بكيزة - صلاح الدين","نوري - اربيل","سيف - العمارة","اسو - السليمانية","اكرم - كربلاء","خط الناقل - البنوك","خالد - الفلوجة","خط الناقل - شارع فلسطين","خط الناقل - بغداد الجديدة","ريباز جديد - اربيل","سراج - بابل","بغداد - المنصور","حيدر - كربلاء","بغداد - السيدية","خط الناقل - محطة الدورة شارع 60","خط الناقل - حي اور","الو توصيل","خط الناقل - فرع سيف عمارة","خط الناقل - سيف النجف","مشاوير البصرة - الزبير","مشاوير البصرة - ابو الخصيب","مشاوير البصرة - شط العرب","مشاوير البصرة - القرنة","مشاوير البصرة - الكرمة","خط الناقل المنصور - عملاء","ابو رحمة - النجف","خط الناقل - السيدية عملاء","خط الناقل - الدورة شارع 60 - عملاء","خط الناقل حي اور - عملاء","خالد - ابو غريب","مشاوير البصرة - ام قصر","مشاوير البصرة - سفوان","ابراهيم سليمانية - الخط الناقل","واسط الحي - الخط الناقل","علي ميرزا - النعمانية","محمد التاجي - خط الناقل","خط الناقل مدينة الصدر - عملاء","شركة الرحال - النجف","نوري خط الناقل - كركوك","فرع ديالى - محمد خط الناقل","سيف بلد - صلاح الدين","الرئيسي","شوان سليمانيه","شركه بلو"];
 const causeList = ['فرع','مندوب استلام','مندوب توصيل','مدير','خدمة عملاء','عمليات','مالية','ناقل','غير معروف','ظروف قاهرة','موظف','العميل','الزبون','محطة','الراجع','المتابعة','العمليات الليلية','عوامل جوية','خلل نظام'];
+
+$('brList').innerHTML = branchList.map(b => '<option value="' + b + '">').join('');
 $('causeBox').innerHTML = causeList.map(c => '<label class="chk"><input type="checkbox" value="' + c + '"> ' + c + '</label>').join('');
+
+let causingBranches = [];
+function drawChips() {
+  $('brChips').innerHTML = causingBranches.map((b, i) => '<span class="chip">' + b + '<button type="button" data-i="' + i + '">×</button></span>').join('');
+}
+$('brAdd').addEventListener('click', () => {
+  const v = $('brIn').value.trim();
+  if (v && branchList.includes(v) && !causingBranches.includes(v)) causingBranches.push(v);
+  $('brIn').value = '';
+  drawChips();
+});
+$('brChips').addEventListener('click', e => {
+  const i = e.target.dataset.i;
+  if (i !== undefined) { causingBranches.splice(Number(i), 1); drawChips(); }
+});
 
 let saving = false;
 $('saveClaim').addEventListener('click', async () => {
@@ -198,28 +262,307 @@ $('saveClaim').addEventListener('click', async () => {
     msg.className = 'bad'; msg.textContent = 'عبّي الحقول المطلوبة (*)'; return;
   }
   const data = {
-    customerName: v('cName'), originBranch: v('cBranch'), customerLevel: $('cLevel').value,
-    shipmentNo: v('cShip'), shipmentDate: v('cShipDate'), shipmentAmountIQD: num('cShipAmt'),
-    claimType: $('cType').value, claimReason: v('cReason'),
-    compensationMethod: $('cMethod').value, compensationIQD: num('cCompAmt'),
-    claimDate: v('cDate'),
+    customerName: v('cName'), customerPhone: v('cPhone'), originBranch: v('cBranch'), customerLevel: $('cLevel').value,
+    shipmentNo: v('cShip'), shipmentDate: v('cShipDate'), shipmentAmountIQD: num('cShipAmt'), shipmentAmountUSD: num('cShipUsd'),
+    claimType: $('cType').value, claimReason: v('cReason'), claimReasonRevised: v('cReason2'),
+    compensationMethod: $('cMethod').value, compensationIQD: num('cCompAmt'), compensationUSD: num('cCompUsd'),
+    claimDate: v('cDate'), investigator: v('cInv'), compensatable: $('cOk').value === 'نعم',
     causeParties: [...document.querySelectorAll('#causeBox input:checked')].map(x => x.value),
+    causingBranch: causingBranches.slice(), causeNotes: v('cNotes'),
     dueOnMainBranch: $('cMain').checked,
     stage: 'draft', deleted: false,
     createdBy: u.uid, createdAt: serverTimestamp(),
     history: [{ stage: 'draft', by: u.uid, at: Date.now(), note: 'تم إنشاء المسودة' }]
   };
+  const yy = String(new Date().getFullYear()).slice(-2);
+  const counterRef = doc(db, 'counters', 'claims-' + yy);
+  let claimNo = '';
   saving = true;
   try {
-    await addDoc(collection(db, 'claims'), data);
-    msg.className = 'ok'; msg.textContent = 'تم حفظ المسودة';
+    await runTransaction(db, async tx => {
+      const snap = await tx.get(counterRef);
+      const next = snap.exists() ? snap.data().last + 1 : 1001;
+      claimNo = yy + next;
+      tx.set(counterRef, { last: next });
+      tx.set(doc(db, 'claims', claimNo), { ...data, claimNo: claimNo });
+    });
+    msg.className = 'ok'; msg.textContent = 'تم حفظ المسودة. رقم الاستمارة: ' + claimNo;
     document.querySelectorAll('#new input:not([type=checkbox]), #new textarea').forEach(el => el.value = '');
     document.querySelectorAll('#new input[type=checkbox]').forEach(el => el.checked = false);
+    causingBranches = []; drawChips();
   } catch (e) {
-    console.log(e.code);
+    console.log(e.code, e.message);
     msg.className = 'bad'; msg.textContent = 'تعذّر الحفظ: ' + e.code;
   }
   saving = false;
 });
+/* ===== دوال قراءة وتنظيف بيانات Excel ===== */
+const clean = v => v == null ? '' : String(v).replace(/\s+/g, ' ').trim();
+const toNum = v => { if (v == null || v === '') return null; if (typeof v === 'number') return isFinite(v) ? v : null; const n = parseFloat(String(v).replace(/[,\s]/g, '')); return isNaN(n) ? null : n; };
+const toShip = v => { if (v == null || v === '') return ''; if (typeof v === 'number') return String(Math.round(v)); return clean(v).replace(/\.0+$/, ''); };
+const pad = n => String(n).padStart(2, '0');
+const okDate = (y, m, d) => +m >= 1 && +m <= 12 && +d >= 1 && +d <= 31 && +y >= 2000 && +y <= 2100;
+function toDate(v) {
+  if (v == null || v === '') return { iso: '', ambiguous: false };
+  if (v instanceof Date) {
+    if (isNaN(v)) return { iso: '', ambiguous: false };
+    const d = new Date(v.getTime() + 5 * 60000);
+    return { iso: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), ambiguous: false };
+  }
+  if (typeof v === 'number') {
+    const d = new Date(Math.round((v - 25569) * 86400000));
+    return { iso: d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()), ambiguous: false };
+  }
+  const s = clean(v);
+  let m = s.match(/^(\d{4})[\/\\\-.](\d{1,2})[\/\\\-.](\d{1,2})/);
+  if (m && okDate(m[1], m[2], m[3])) return { iso: m[1] + '-' + pad(m[2]) + '-' + pad(m[3]), ambiguous: false };
+  m = s.match(/^(\d{1,2})[\/\\\-.](\d{1,2})[\/\\\-.](\d{4})/);
+  if (m) {
+    const a = +m[1], b = +m[2], y = m[3];
+    if (a > 12 && okDate(y, b, a)) return { iso: y + '-' + pad(b) + '-' + pad(a), ambiguous: false };
+    if (b > 12 && okDate(y, a, b)) return { iso: y + '-' + pad(a) + '-' + pad(b), ambiguous: false };
+    if (okDate(y, a, b)) return { iso: y + '-' + pad(a) + '-' + pad(b), ambiguous: a !== b };
+  }
+  return { iso: '', ambiguous: false };
+}
+const toBool = v => { const s = clean(v); if (s === 'نعم') return true; if (s === 'لا') return false; return null; };
+const toList = v => clean(v).split(/[,،]/).map(x => x.replace(/['"]/g, '').trim()).filter(Boolean);
+const toMethod = v => { const s = clean(v); if (!s) return ''; if (s.includes('لا يعوض')) return 'لا يعوض'; if (/جزئ|جزء|حزء/.test(s)) return 'تعويض مالي جزئي'; if (s.includes('كامل')) return 'تعويض مالي كامل'; return s; };
+
+function matchField(h) {
+  const n = clean(String(h == null ? '' : h).replace(/[\\\/]+/g, ' '));
+  if (n === 'الشحنة') return 'shipmentNo';
+  if (n.includes('تاريخ الشحنة')) return 'shipmentDate';
+  if (n.startsWith('مبلغ الشحنة')) return (n.includes('$') || n.includes('دولار')) ? 'shipmentAmountUSD' : 'shipmentAmountIQD';
+  if (n.startsWith('مبلغ التعويض')) return n.includes('دولار') ? 'compensationUSD' : 'compensationIQD';
+  if (n.includes('المعدلة')) return 'claimReasonRevised';
+  if (n === 'اسباب التعويض') return 'claimReason';
+  if (n.startsWith('ملاحظات الجهة')) return 'causeNotes';
+  if (n === 'الجهة المسببة') return 'causeParties';
+  if (n.includes('الفرع المتسبب')) return 'causingBranch';
+  if (n.includes('الفرع المنشيء') || n.includes('الفرع المنشئ')) return 'originBranch';
+  if (n === 'اسم العميل' || n === 'SZ') return 'customerName';
+  if (n === 'مستوى العميل') return 'customerLevel';
+  if (n === 'طريقة التعويض') return 'compensationMethod';
+  if (n.includes('تاريخ المطالبة')) return 'claimDate';
+  if (n === 'اسم المحقق' || n === 'اسم المسؤول') return 'investigator';
+  if (n.includes('هل الشحنة قابلة')) return 'compensatable';
+  if (n.includes('مستحق على الفرع الرئيسي')) return 'dueOnMainBranch';
+  if (n.includes('هل تم الانتهاء')) return 'finished';
+  if (n.includes('تاريخ التعويض النهائي')) return 'finalDate';
+  if (n === 'تم التعويض النهائي') return 'finalDone';
+  return null;
+}
+
+function parseRows(data) {
+  const hdr = data[0] || [];
+  const colOf = {};
+  hdr.forEach((h, i) => { const k = matchField(h); if (k && !(k in colOf)) colOf[k] = i; });
+  const out = { colOf, recs: [], skipped: 0, ambiguous: 0, dups: 0, noDate: 0 };
+  const seen = new Set();
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i] || [];
+    const get = k => colOf[k] == null ? null : r[colOf[k]];
+    const name = clean(get('customerName')), ship = toShip(get('shipmentNo'));
+    if (!name && !ship) { out.skipped++; continue; }
+    const cd = toDate(get('claimDate')), sd = toDate(get('shipmentDate'));
+    if (cd.ambiguous) out.ambiguous++;
+    const done = toBool(get('finished')) === true || toBool(get('finalDone')) === true;
+    const rec = {
+      customerName: name, originBranch: clean(get('originBranch')), customerLevel: clean(get('customerLevel')),
+      shipmentNo: ship, shipmentDate: sd.iso, shipmentAmountIQD: toNum(get('shipmentAmountIQD')), shipmentAmountUSD: toNum(get('shipmentAmountUSD')),
+      claimType: '', claimReason: clean(get('claimReason')), claimReasonRevised: clean(get('claimReasonRevised')),
+      compensationMethod: toMethod(get('compensationMethod')), compensationIQD: toNum(get('compensationIQD')), compensationUSD: toNum(get('compensationUSD')),
+      claimDate: cd.iso, investigator: clean(get('investigator')), compensatable: toBool(get('compensatable')),
+      causeParties: toList(get('causeParties')), causeNotes: clean(get('causeNotes')), causingBranch: toList(get('causingBranch')),
+      dueOnMainBranch: toBool(get('dueOnMainBranch')) === true,
+      stage: done ? 'completed' : 'draft', row: i + 1, errors: [], dup: false
+    };
+    if (!rec.customerName) rec.errors.push('بدون اسم عميل');
+    if (!rec.shipmentNo) rec.errors.push('بدون رقم شحنة');
+    if (!rec.claimDate) out.noDate++;
+    const key = [rec.shipmentNo, rec.claimDate, rec.compensationIQD].join('|');
+    if (seen.has(key)) { rec.dup = true; out.dups++; } else seen.add(key);
+    out.recs.push(rec);
+  }
+  return out;
+}
+
+const stageNames = { draft:'مسودة', awaitingOps:'بانتظار العمليات', awaitingAdmin:'بانتظار الإدارة', awaitingFinance:'بانتظار المالية', completed:'مكتمل', rejected:'مرفوض', archived:'مؤرشف' };
+const typeList = ['تلف أو كسر المواد','فقدان الطلب','نقص محتويات الطلب','ضياع الطلب','تعويض مبالغ مالية','أخرى'];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n == null || n === '') ? '' : Number(n).toLocaleString('en-US');
+const hasPerm = p => ((window.currentUser || {}).permissions || []).includes(p);
+
+/* ===== القائمة المنسدلة + إخفاء العناصر حسب الصلاحية ===== */
+document.querySelectorAll('.ddt').forEach(t => t.addEventListener('click', e => { t.parentElement.classList.toggle('open'); e.stopPropagation(); }));
+document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')));
+function applyPerms() { document.querySelectorAll('[data-perm]').forEach(el => { el.style.display = hasPerm(el.dataset.perm) ? '' : 'none'; }); }
+new MutationObserver(applyPerms).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+/* ===== شاشتا: كل التعويضات + المحذوفة (نفس الكود لكل وحدة) ===== */
+const lists = { claims: { deleted: false, rows: [] }, deleted: { deleted: true, rows: [] } };
+const FIL = ['Text','Branch','Cause','Type','Stage','From','To'];
+
+function buildList(key, title, sub) {
+  const L = lists[key];
+  $(key).innerHTML = `
+  <div class="welcome"><div><h1>${title}</h1><p>${sub}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="themebtn ghost" id="${key}Refresh">تحديث</button>
+      ${L.deleted ? '' : '<button class="primary" onclick="show(\'new\')">＋ تسجيل تعويض</button>'}
+    </div></div>
+  <div class="panel" style="padding:16px;margin-bottom:16px"><div class="filters">
+    <div class="fld"><label for="${key}Text">بحث (رقم استمارة / شحنة / هاتف / عميل)</label><input id="${key}Text"></div>
+    <div class="fld"><label for="${key}Branch">الفرع (منشئ أو متسبب)</label><input id="${key}Branch" list="brList" autocomplete="off"></div>
+    <div class="fld"><label for="${key}Cause">الجهة المسببة</label><select id="${key}Cause"></select></div>
+    <div class="fld"><label for="${key}Type">نوع التعويض</label><select id="${key}Type"></select></div>
+    <div class="fld"><label for="${key}Stage">الحالة</label><select id="${key}Stage"></select></div>
+    <div class="fld"><label for="${key}From">من تاريخ</label><input id="${key}From" type="date"></div>
+    <div class="fld"><label for="${key}To">إلى تاريخ</label><input id="${key}To" type="date"></div>
+    <div class="fld" style="align-self:end"><button class="themebtn ghost" id="${key}Reset" style="width:100%">مسح الفلاتر</button></div>
+  </div></div>
+  <div class="panel"><div class="panelhead"><h3>النتائج</h3><span id="${key}Count" class="mut" style="margin:0"></span></div>
+    <div class="tablewrap"><table><thead><tr><th>رقم الاستمارة</th><th>تاريخ المطالبة</th><th>العميل</th><th>رقم الشحنة</th><th>الفرع المنشئ</th><th>نوع التعويض</th><th>مبلغ التعويض (د.ع)</th><th>الحالة</th></tr></thead><tbody id="${key}Body"></tbody></table></div>
+    <div id="${key}Msg" class="mut" style="padding:14px"></div></div>`;
+  $(key + 'Cause').innerHTML = '<option value="">الكل</option>' + causeList.map(c => '<option>' + c + '</option>').join('');
+  $(key + 'Type').innerHTML = '<option value="">الكل</option>' + typeList.map(c => '<option>' + c + '</option>').join('');
+  $(key + 'Stage').innerHTML = '<option value="">الكل</option>' + Object.entries(stageNames).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('');
+  FIL.forEach(i => $(key + i).addEventListener('input', () => renderList(key)));
+  $(key + 'Reset').addEventListener('click', () => { FIL.forEach(i => $(key + i).value = ''); renderList(key); });
+  $(key + 'Refresh').addEventListener('click', () => loadList(key));
+  $(key + 'Body').addEventListener('click', e => { const tr = e.target.closest('tr.row'); if (tr) openClaim(key, tr.dataset.id); });
+}
+
+async function loadList(key) {
+  const L = lists[key];
+  const msg = $(key + 'Msg');
+  if (L.deleted && !hasPerm('claims.delete')) { msg.textContent = 'ما عندك صلاحية عرض المحذوفة'; return; }
+  msg.textContent = 'جاري التحميل...';
+  try {
+    const snap = await getDocs(query(collection(db, 'claims'), where('deleted', '==', L.deleted)));
+    L.rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    L.rows.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+    msg.textContent = '';
+    renderList(key);
+  } catch (e) {
+    console.log(e.code, e.message);
+    msg.textContent = 'تعذّر تحميل التعويضات: ' + e.code;
+  }
+}
+
+function renderList(key) {
+  const L = lists[key];
+  const t = $(key + 'Text').value.trim().toLowerCase();
+  const br = $(key + 'Branch').value.trim(), cp = $(key + 'Cause').value, ty = $(key + 'Type').value, st = $(key + 'Stage').value;
+  const d1 = $(key + 'From').value, d2 = $(key + 'To').value;
+  const rows = L.rows.filter(c => {
+    if (t && ![c.claimNo, c.shipmentNo, c.customerPhone, c.customerName].join(' ').toLowerCase().includes(t)) return false;
+    if (br && !(c.originBranch === br || (c.causingBranch || []).includes(br))) return false;
+    if (cp && !(c.causeParties || []).includes(cp)) return false;
+    if (ty && c.claimType !== ty) return false;
+    if (st && c.stage !== st) return false;
+    if (d1 && (c.claimDate || '') < d1) return false;
+    if (d2 && (c.claimDate || '') > d2) return false;
+    return true;
+  });
+  $(key + 'Count').textContent = rows.length + ' من ' + L.rows.length;
+  $(key + 'Body').innerHTML = rows.length ? rows.map(c => {
+    const cls = c.stage === 'completed' ? ' ok' : (c.stage === 'rejected' ? ' no' : '');
+    return '<tr class="row" data-id="' + esc(c.id) + '"><td>' + esc(c.claimNo || '—') + '</td><td>' + esc(c.claimDate) + '</td><td>' + esc(c.customerName) + '</td><td>' + esc(c.shipmentNo) + '</td><td>' + esc(c.originBranch) + '</td><td>' + esc(c.claimType) + '</td><td>' + fmt(c.compensationIQD) + '</td><td><span class="status' + cls + '">' + esc(stageNames[c.stage] || c.stage) + '</span></td></tr>';
+  }).join('') : '<tr><td colspan="8" class="empty">لا توجد نتائج</td></tr>';
+}
+
+/* ===== نافذة التفاصيل + الحذف والاسترجاع ===== */
+function closeDlg() { $('dlg').classList.remove('open'); }
+
+function openClaim(key, id) {
+  const c = lists[key].rows.find(x => x.id === id);
+  if (!c) return;
+  const kv = [
+    ['رقم الاستمارة', c.claimNo], ['الحالة', stageNames[c.stage] || c.stage], ['اسم العميل', c.customerName], ['رقم الهاتف', c.customerPhone],
+    ['مستوى العميل', c.customerLevel], ['الفرع المنشئ', c.originBranch], ['رقم الشحنة', c.shipmentNo], ['تاريخ الشحنة', c.shipmentDate],
+    ['مبلغ الشحنة (دينار)', fmt(c.shipmentAmountIQD)], ['مبلغ الشحنة (دولار)', fmt(c.shipmentAmountUSD)],
+    ['نوع التعويض', c.claimType], ['طريقة التعويض', c.compensationMethod],
+    ['مبلغ التعويض (دينار)', fmt(c.compensationIQD)], ['مبلغ التعويض (دولار)', fmt(c.compensationUSD)],
+    ['تاريخ المطالبة', c.claimDate], ['المحقق', c.investigator], ['قابلة للتعويض', c.compensatable === false ? 'لا' : 'نعم'],
+    ['الجهة المسببة', (c.causeParties || []).join('، ')], ['الفرع المتسبب', (c.causingBranch || []).join('، ')],
+    ['مستحق على الفرع الرئيسي', c.dueOnMainBranch ? 'نعم' : 'لا'],
+    ['السبب الأصلي', c.claimReason], ['السبب المعدل', c.claimReasonRevised], ['ملاحظات الجهة المسببة', c.causeNotes]
+  ].map(([k, v]) => '<div class="kvi"><span>' + k + '</span><b>' + esc(v || '—') + '</b></div>').join('');
+  const hist = (c.history || []).map(h => '<li>' + new Date(h.at).toLocaleString('en-GB') + ' — ' + esc(stageNames[h.stage] || h.stage) + (h.note ? ': ' + esc(h.note) : '') + '</li>').join('');
+  let actions = '';
+  if (hasPerm('claims.delete')) {
+    actions = c.deleted
+      ? '<p class="mut">سبب الحذف: ' + esc(c.deleteReason) + '</p><button class="primary" id="dRestore">استرجاع</button>'
+      : '<div class="fld" style="margin-top:14px"><label for="dReason">سبب الحذف *</label><input id="dReason"></div><button class="primary" id="dDelete" style="margin-top:10px">حذف (يمكن استرجاعه)</button>';
+  }
+  $('dlgBox').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">تعويض رقم ' + esc(c.claimNo || c.id) + '</h3><button class="themebtn ghost" id="dClose">إغلاق</button></div><div class="kv">' + kv + '</div><h4>سجل الحركة</h4><ul class="hist">' + hist + '</ul>' + actions + '<div id="dMsg" class="mut"></div>';
+  $('dlg').classList.add('open');
+  $('dClose').onclick = closeDlg;
+  if ($('dDelete')) $('dDelete').onclick = () => changeDeleted(c, true);
+  if ($('dRestore')) $('dRestore').onclick = () => changeDeleted(c, false);
+}
+
+async function changeDeleted(c, del) {
+  const u = window.currentUser;
+  const reason = del ? $('dReason').value.trim() : '';
+  if (del && !reason) { $('dMsg').textContent = 'اكتب سبب الحذف'; return; }
+  try {
+    await updateDoc(doc(db, 'claims', c.id), {
+      deleted: del,
+      deletedBy: del ? u.uid : null,
+      deletedAt: del ? serverTimestamp() : null,
+      deleteReason: del ? reason : '',
+      history: arrayUnion({ stage: c.stage, by: u.uid, at: Date.now(), note: del ? 'حذف: ' + reason : 'استرجاع من المحذوفة' })
+    });
+    closeDlg();
+    loadList('claims'); loadList('deleted');
+  } catch (e) {
+    console.log(e.code, e.message);
+    $('dMsg').textContent = 'تعذّر التنفيذ: ' + e.code;
+  }
+}
+$('dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDlg(); });
+
+/* ===== شاشة رفع Excel: قراءة ومعاينة وفحص (الحفظ بالدفعة الجاية) ===== */
+const IM = { wb: null, out: null };
+
+function showImport() {
+  const data = XLSX.utils.sheet_to_json(IM.wb.Sheets[$('imSheet').value], { header: 1, raw: true, defval: null });
+  const o = parseRows(data);
+  IM.out = o;
+  const good = o.recs.filter(r => !r.errors.length && !r.dup).length;
+  const bad = o.recs.filter(r => r.errors.length).length;
+  const cards = [['عدد السجلات', o.recs.length], ['صالحة للاستيراد', good], ['فيها خطأ (ما تنستورد)', bad], ['مكررة داخل الملف', o.dups], ['بدون تاريخ مطالبة', o.noDate], ['تواريخ قد تحتاج مراجعة', o.ambiguous]];
+  $('imSummary').innerHTML = cards.map(([k, v]) => '<div class="kvi"><span>' + k + '</span><b>' + v + '</b></div>').join('');
+  const need = ['customerName', 'shipmentNo', 'claimDate', 'compensationIQD'].filter(k => !(k in o.colOf));
+  $('imWarn').textContent = need.length ? 'أعمدة ما لقيتها بالورقة: ' + need.join('، ') : 'تم التعرف على ' + Object.keys(o.colOf).length + ' عمود من الورقة.';
+  $('imBody').innerHTML = o.recs.slice(0, 15).map(r => '<tr><td>' + r.row + '</td><td>' + esc(r.customerName) + '</td><td>' + esc(r.shipmentNo) + '</td><td>' + esc(r.claimDate || '—') + '</td><td>' + fmt(r.compensationIQD) + '</td><td>' + esc(stageNames[r.stage]) + '</td><td>' + (r.errors.length ? '<span class="status no">' + esc(r.errors.join('، ')) + '</span>' : (r.dup ? '<span class="status">مكرر</span>' : '<span class="status ok">جاهز</span>')) + '</td></tr>').join('') || '<tr><td colspan="7" class="empty">ما لقيت سجلات</td></tr>';
+}
+
+$('imFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (typeof XLSX === 'undefined') { $('imWarn').textContent = 'مكتبة Excel ما انحمّلت، تأكد من الإنترنت وحدّث الصفحة'; return; }
+  try {
+    IM.wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+    $('imSheet').innerHTML = IM.wb.SheetNames.map(n => '<option>' + esc(n) + '</option>').join('');
+    const pick = IM.wb.SheetNames.find(n => n.includes('2026')) || IM.wb.SheetNames[0];
+    $('imSheet').value = pick;
+    showImport();
+  } catch (err) {
+    console.log(err);
+    $('imWarn').textContent = 'تعذّر قراءة الملف';
+  }
+});
+$('imSheet').addEventListener('change', () => { if (IM.wb) showImport(); });
+
+/* ===== تشغيل ===== */
+buildList('claims', 'كل التعويضات', 'عرض ومتابعة جميع المطالبات المسجلة');
+buildList('deleted', 'التعويضات المحذوفة', 'يمكن استرجاعها من هنا');
+applyPerms();
+const _show = window.show;
+window.show = id => { _show(id); if (id === 'claims' || id === 'deleted') loadList(id); };
 </script>
 </body></html>
