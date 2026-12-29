@@ -185,7 +185,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const roleNames = { developer:'مطور النظام', compensation:'موظف تعويضات', ops:'مسؤول عمليات', admin:'الإدارة' };
+const roleNames = { developer:'مطور النظام', compensation:'موظف تعويضات', ops:'مسؤول عمليات', admin:'الإدارة', finance:'المالية' };
 const $ = id => document.getElementById(id);
 
 $('loginBtn').addEventListener('click', async () => {
@@ -207,7 +207,11 @@ $('uPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn
 $('logoutBtn').addEventListener('click', () => signOut(auth));
 
 onAuthStateChanged(auth, async user => {
-  if (!user) { document.body.classList.add('locked'); return; }
+  if (!user) {
+    document.body.classList.add('locked');
+    if (window.currentUser) clearSession();
+    return;
+  }
   try {
     const snap = await getDoc(doc(db, 'users', user.uid));
     if (!snap.exists() || snap.data().active !== true) {
@@ -246,6 +250,13 @@ $('brChips').addEventListener('click', e => {
   const i = e.target.dataset.i;
   if (i !== undefined) { causingBranches.splice(Number(i), 1); drawChips(); }
 });
+
+function resetForm() {
+  document.querySelectorAll('#new input:not([type=checkbox]), #new textarea').forEach(el => el.value = '');
+  document.querySelectorAll('#new input[type=checkbox]').forEach(el => el.checked = false);
+  document.querySelectorAll('#new select').forEach(el => el.selectedIndex = 0);
+  causingBranches = []; drawChips();
+}
 
 let saving = false;
 $('saveClaim').addEventListener('click', async () => {
@@ -287,9 +298,7 @@ $('saveClaim').addEventListener('click', async () => {
       tx.set(doc(db, 'claims', claimNo), { ...data, claimNo: claimNo });
     });
     msg.className = 'ok'; msg.textContent = 'تم حفظ المسودة. رقم الاستمارة: ' + claimNo;
-    document.querySelectorAll('#new input:not([type=checkbox]), #new textarea').forEach(el => el.value = '');
-    document.querySelectorAll('#new input[type=checkbox]').forEach(el => el.checked = false);
-    causingBranches = []; drawChips();
+    resetForm();
   } catch (e) {
     console.log(e.code, e.message);
     msg.className = 'bad'; msg.textContent = 'تعذّر الحفظ: ' + e.code;
@@ -439,8 +448,10 @@ async function loadList(key) {
   const msg = $(key + 'Msg');
   if (L.deleted && !hasPerm('claims.delete')) { msg.textContent = 'ما عندك صلاحية عرض المحذوفة'; return; }
   msg.textContent = 'جاري التحميل...';
+  const owner = window.currentUser;
   try {
     const snap = await getDocs(query(collection(db, 'claims'), where('deleted', '==', L.deleted)));
+    if (window.currentUser !== owner) return; // المستخدم تغيّر أثناء التحميل
     L.rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     L.rows.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
     msg.textContent = '';
@@ -557,6 +568,25 @@ $('imFile').addEventListener('change', async e => {
   }
 });
 $('imSheet').addEventListener('change', () => { if (IM.wb) showImport(); });
+
+/* ===== تنظيف كل بيانات المستخدم من الصفحة عند الخروج ===== */
+function clearSession() {
+  window.currentUser = null;
+  Object.keys(lists).forEach(key => {
+    lists[key].rows = [];
+    FIL.forEach(i => $(key + i).value = '');
+    $(key + 'Msg').textContent = '';
+    renderList(key);
+  });
+  closeDlg(); $('dlgBox').innerHTML = '';
+  resetForm(); $('claimMsg').textContent = '';
+  IM.wb = null; IM.out = null;
+  $('imFile').value = '';
+  ['imSheet', 'imSummary', 'imBody'].forEach(id => $(id).innerHTML = '');
+  $('imWarn').textContent = '';
+  $('whoami').textContent = 'مرحباً';
+  window.show('dashboard');
+}
 
 /* ===== تشغيل ===== */
 buildList('claims', 'كل التعويضات', 'عرض ومتابعة جميع المطالبات المسجلة');
