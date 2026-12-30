@@ -90,7 +90,7 @@ tr.row:hover td{background:var(--accent-soft)}
  <button class="active" data-page="dashboard">⌂ الصفحة الرئيسية</button>
  <div class="dd"><div class="ddt" tabindex="0">▤ معاملات التعويضات ▾</div><div class="menu"><button data-page="claims">كل التعويضات</button><button data-page="deleted" data-perm="claims.delete">المحذوفة</button><button data-page="import" data-perm="claims.import">رفع Excel</button></div></div>
  <button data-page="new">＋ تسجيل تعويض</button>
- <button data-page="approvals">☑ الموافقات</button>
+ <button data-page="approvals" data-perm="approve.ops approve.admin approve.finance">☑ الموافقات</button>
  <button data-page="reports">▥ التقارير</button>
  <button data-page="archive">▣ الأرشيف</button>
  <button data-page="users">⚙ المستخدمون</button>
@@ -106,7 +106,7 @@ tr.row:hover td{background:var(--accent-soft)}
  </div>
  <div class="layout">
   <div class="panel"><div class="panelhead"><h3>أحدث معاملات التعويضات</h3><a href="#" onclick="show('claims');return false">عرض الكل ←</a></div><div class="tablewrap"><table><thead><tr><th>رقم المعاملة</th><th>رقم الشحنة</th><th>نوع التعويض</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody><tr><td colspan="5" class="empty">لا توجد معاملات بعد. ابدأ بتسجيل أول معاملة تعويض.</td></tr></tbody></table></div></div>
-  <div class="panel"><div class="panelhead"><h3>اختصارات سريعة</h3></div><div class="quick"><button onclick="show('new')"><strong>＋ تسجيل تعويض</strong><small>فتح معاملة جديدة</small></button><button onclick="show('approvals')"><strong>☑ مراجعة الموافقات</strong><small>متابعة المعاملات المعلقة</small></button><button onclick="show('reports')"><strong>▥ التقارير</strong><small>عرض إحصائيات العمل</small></button><button onclick="show('archive')"><strong>▣ الأرشيف</strong><small>البحث عن معاملة سابقة</small></button></div><div class="panelhead"><h3>آخر النشاطات</h3></div><div class="activity"><div>لا توجد نشاطات مسجلة حالياً<small>ستظهر هنا آخر التحديثات على المعاملات</small></div></div></div>
+  <div class="panel"><div class="panelhead"><h3>اختصارات سريعة</h3></div><div class="quick"><button onclick="show('new')"><strong>＋ تسجيل تعويض</strong><small>فتح معاملة جديدة</small></button><button onclick="show('approvals')" data-perm="approve.ops approve.admin approve.finance"><strong>☑ مراجعة الموافقات</strong><small>متابعة المعاملات المعلقة</small></button><button onclick="show('reports')"><strong>▥ التقارير</strong><small>عرض إحصائيات العمل</small></button><button onclick="show('archive')"><strong>▣ الأرشيف</strong><small>البحث عن معاملة سابقة</small></button></div><div class="panelhead"><h3>آخر النشاطات</h3></div><div class="activity"><div>لا توجد نشاطات مسجلة حالياً<small>ستظهر هنا آخر التحديثات على المعاملات</small></div></div></div>
  </div>
 </section>
 <section id="new" class="page"><div class="welcome"><div><h1>تسجيل معاملة تعويض جديدة</h1><p>رقم الاستمارة يتولد تلقائياً عند الحفظ (تحفظ كمسودة)</p></div></div><div class="panel" style="padding:22px">
@@ -147,7 +147,10 @@ tr.row:hover td{background:var(--accent-soft)}
 <div id="imWarn" class="mut"></div></div>
 <div class="panel" style="margin-top:16px"><div class="panelhead"><h3>معاينة أول 15 سجل</h3></div><div class="tablewrap"><table><thead><tr><th>السطر</th><th>العميل</th><th>رقم الشحنة</th><th>تاريخ المطالبة</th><th>مبلغ التعويض (د.ع)</th><th>الحالة بعد الاستيراد</th><th>الفحص</th></tr></thead><tbody id="imBody"><tr><td colspan="7" class="empty">اختر ملفاً لمعاينته</td></tr></tbody></table></div></div>
 </section>
-<div id="dlg" class="dlg"><div class="dlgbox" id="dlgBox"></div></div><section id="approvals" class="page"><div class="welcome"><div><h1>الموافقات</h1><p>المعاملات التي تنتظر مراجعة مسؤول العمليات أو الإدارة</p></div></div><div class="panel"><div class="empty">لا توجد معاملات بانتظار الموافقة.</div></div></section>
+<div id="dlg" class="dlg"><div class="dlgbox" id="dlgBox"></div></div><section id="approvals" class="page"><div class="welcome"><div><h1>الموافقات</h1><p>المعاملات التي تنتظر موافقتك. اضغط على المعاملة لمراجعتها</p></div><button class="themebtn ghost" id="apRefresh">تحديث</button></div>
+<div class="panel"><div class="panelhead"><h3>بانتظار موافقتك</h3><span id="apCount" class="mut" style="margin:0"></span></div>
+<div class="tablewrap"><table><thead><tr><th>رقم الاستمارة</th><th>تاريخ المطالبة</th><th>العميل</th><th>رقم الشحنة</th><th>الفرع المنشئ</th><th>نوع التعويض</th><th>مبلغ التعويض (د.ع)</th><th>الحالة</th></tr></thead><tbody id="apBody"></tbody></table></div>
+<div id="apMsg" class="mut" style="padding:14px"></div></div></section>
 <section id="reports" class="page"><div class="welcome"><div><h1>التقارير</h1><p>تقارير التعويضات والمبالغ والفروع وأنواع المطالبات</p></div></div><div class="panel"><div class="empty">ستظهر التقارير بعد تسجيل البيانات وربط قاعدة البيانات.</div></div></section>
 <section id="archive" class="page"><div class="welcome"><div><h1>أرشيف التعويضات</h1><p>البحث في المعاملات المغلقة والمحفوظة</p></div></div><div class="panel"><div class="empty">الأرشيف فارغ حالياً.</div></div></section>
 <section id="users" class="page"><div class="welcome"><div><h1>إدارة المستخدمين</h1><p>إدارة الحسابات والأدوار والصلاحيات</p></div></div><div class="panel"><div class="empty">إعدادات المستخدمين والصلاحيات ستضاف عند ربط تسجيل الدخول.</div></div></section>
@@ -406,7 +409,7 @@ const hasPerm = p => ((window.currentUser || {}).permissions || []).includes(p);
 /* ===== القائمة المنسدلة + إخفاء العناصر حسب الصلاحية ===== */
 document.querySelectorAll('.ddt').forEach(t => t.addEventListener('click', e => { t.parentElement.classList.toggle('open'); e.stopPropagation(); }));
 document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')));
-function applyPerms() { document.querySelectorAll('[data-perm]').forEach(el => { el.style.display = hasPerm(el.dataset.perm) ? '' : 'none'; }); }
+function applyPerms() { document.querySelectorAll('[data-perm]').forEach(el => { el.style.display = el.dataset.perm.split(' ').some(hasPerm) ? '' : 'none'; }); }
 new MutationObserver(applyPerms).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 /* ===== شاشتا: كل التعويضات + المحذوفة (نفس الكود لكل وحدة) ===== */
@@ -484,11 +487,90 @@ function renderList(key) {
   }).join('') : '<tr><td colspan="8" class="empty">لا توجد نتائج</td></tr>';
 }
 
+/* ===== الموافقات: من يوافق، والمرحلة الجاية (نفس شروط firestore.rules) ===== */
+const AP = { rows: [] };
+const stagePerm = { awaitingOps: 'approve.ops', awaitingAdmin: 'approve.admin', awaitingFinance: 'approve.finance' };
+
+function nextStage(c) {
+  if (c.stage === 'awaitingOps') return 'awaitingAdmin';
+  if (c.stage === 'awaitingAdmin' && c.dueOnMainBranch === true) return 'awaitingFinance';
+  return 'completed';
+}
+
+function canReview(c) {
+  const u = window.currentUser;
+  return !!u && !c.deleted && !!stagePerm[c.stage] && hasPerm(stagePerm[c.stage])
+    && c.createdBy !== u.uid && !(c.approvers || []).includes(u.uid);
+}
+
+async function loadApprovals() {
+  const msg = $('apMsg');
+  const mine = Object.keys(stagePerm).filter(s => hasPerm(stagePerm[s]));
+  if (!mine.length) { msg.textContent = 'ما عندك صلاحية موافقة'; return; }
+  msg.textContent = 'جاري التحميل...';
+  const owner = window.currentUser;
+  try {
+    const snap = await getDocs(query(collection(db, 'claims'), where('deleted', '==', false), where('stage', 'in', mine)));
+    if (window.currentUser !== owner) return; // المستخدم تغيّر أثناء التحميل
+    const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    AP.rows = all.filter(canReview);
+    AP.rows.sort((a, b) => (a.claimDate || '').localeCompare(b.claimDate || '')); // الأقدم أولاً
+    const blocked = all.length - AP.rows.length;
+    msg.textContent = blocked ? blocked + ' معاملة مخفية لأنك سجلتها أو وافقت عليها بمرحلة سابقة، وتحتاج شخص ثاني.' : '';
+    renderApprovals();
+  } catch (e) {
+    console.log(e.code, e.message);
+    msg.textContent = 'تعذّر تحميل الموافقات: ' + e.code;
+  }
+}
+
+function renderApprovals() {
+  $('apCount').textContent = AP.rows.length ? AP.rows.length + ' معاملة' : '';
+  $('apBody').innerHTML = AP.rows.length ? AP.rows.map(c => '<tr class="row" data-id="' + esc(c.id) + '"><td>' + esc(c.claimNo || '—') + '</td><td>' + esc(c.claimDate) + '</td><td>' + esc(c.customerName) + '</td><td>' + esc(c.shipmentNo) + '</td><td>' + esc(c.originBranch) + '</td><td>' + esc(c.claimType) + '</td><td>' + fmt(c.compensationIQD) + '</td><td><span class="status">' + esc(stageNames[c.stage]) + '</span></td></tr>').join('')
+    : '<tr><td colspan="8" class="empty">لا توجد معاملات بانتظار موافقتك</td></tr>';
+}
+$('apRefresh').addEventListener('click', loadApprovals);
+$('apBody').addEventListener('click', e => { const tr = e.target.closest('tr.row'); if (tr) openClaim('approvals', tr.dataset.id); });
+
+/* نقل المعاملة: submit إرسال، approve موافقة، return إرجاع، reject رفض */
+let moving = false;
+async function moveClaim(c, action) {
+  if (moving) return;
+  const u = window.currentUser;
+  const note = $('dNote') ? $('dNote').value.trim() : '';
+  if ((action === 'return' || action === 'reject') && !note) { $('dMsg').textContent = 'اكتب السبب بخانة الملاحظة'; return; }
+  const label = { submit: 'إرسال للعمليات', approve: 'موافقة', return: 'إرجاع للمسودة', reject: 'رفض' }[action];
+  const stage = { submit: 'awaitingOps', approve: nextStage(c), return: 'draft', reject: 'rejected' }[action];
+  const change = {
+    stage: stage,
+    history: arrayUnion({ stage: stage, by: u.uid, at: Date.now(), note: label + (note ? ': ' + note : '') })
+  };
+  if (action === 'approve') change.approvers = [...(c.approvers || []), u.uid];
+  if (action === 'return') change.approvers = [];
+  moving = true;
+  $('dMsg').textContent = 'جاري التنفيذ...';
+  try {
+    const ref = doc(db, 'claims', c.id);
+    await runTransaction(db, async tx => {
+      const snap = await tx.get(ref);
+      // إذا أحد غيّر المعاملة بعد ما انفتحت، نوگف حتى ما تنوافق على بيانات قديمة
+      if (!snap.exists() || (snap.data().history || []).length !== (c.history || []).length) throw { code: 'claim-changed' };
+      tx.update(ref, change);
+    });
+    if (window.currentUser === u) { closeDlg(); loadList('claims'); loadApprovals(); }
+  } catch (e) {
+    console.log(e.code, e.message);
+    if ($('dMsg')) $('dMsg').textContent = e.code === 'claim-changed' ? 'المعاملة تغيّرت بعد ما فتحتها. سد النافذة وحدّث القائمة.'
+      : e.code === 'permission-denied' ? 'ما عندك صلاحية لهذه الخطوة' : 'تعذّر التنفيذ: ' + e.code;
+  }
+  moving = false;
+}
+
 /* ===== نافذة التفاصيل + الحذف والاسترجاع ===== */
 function closeDlg() { $('dlg').classList.remove('open'); }
 
 function openClaim(key, id) {
-  const c = lists[key].rows.find(x => x.id === id);
+  const c = (key === 'approvals' ? AP.rows : lists[key].rows).find(x => x.id === id);
   if (!c) return;
   const kv = [
     ['رقم الاستمارة', c.claimNo], ['الحالة', stageNames[c.stage] || c.stage], ['اسم العميل', c.customerName], ['رقم الهاتف', c.customerPhone],
@@ -503,14 +585,29 @@ function openClaim(key, id) {
   ].map(([k, v]) => '<div class="kvi"><span>' + k + '</span><b>' + esc(v || '—') + '</b></div>').join('');
   const hist = (c.history || []).map(h => '<li>' + new Date(h.at).toLocaleString('en-GB') + ' — ' + esc(stageNames[h.stage] || h.stage) + (h.note ? ': ' + esc(h.note) : '') + '</li>').join('');
   let actions = '';
-  if (hasPerm('claims.delete')) {
-    actions = c.deleted
+  if (!c.deleted && c.stage === 'draft' && hasPerm('claims.edit')) {
+    actions += '<button class="primary" id="dSubmit" style="margin-top:14px">إرسال للعمليات</button>';
+  }
+  if (canReview(c)) {
+    actions += '<div class="fld" style="margin-top:14px"><label for="dNote">ملاحظة (إجبارية عند الرفض أو الإرجاع)</label><textarea id="dNote"></textarea></div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary" id="dApprove">موافقة ← ' + stageNames[nextStage(c)] + '</button>'
+      + '<button class="themebtn ghost" id="dReturn">إرجاع للمسودة</button><button class="themebtn ghost" id="dReject" style="color:#b4232b">رفض</button></div>';
+  }
+  const lockedStage = ['completed', 'archived'].includes(c.stage) && window.currentUser.role !== 'developer';
+  if (key !== 'approvals' && hasPerm('claims.delete') && (c.deleted || !lockedStage)) {
+    actions += c.deleted
       ? '<p class="mut">سبب الحذف: ' + esc(c.deleteReason) + '</p><button class="primary" id="dRestore">استرجاع</button>'
       : '<div class="fld" style="margin-top:14px"><label for="dReason">سبب الحذف *</label><input id="dReason"></div><button class="primary" id="dDelete" style="margin-top:10px">حذف (يمكن استرجاعه)</button>';
   }
   $('dlgBox').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">تعويض رقم ' + esc(c.claimNo || c.id) + '</h3><button class="themebtn ghost" id="dClose">إغلاق</button></div><div class="kv">' + kv + '</div><h4>سجل الحركة</h4><ul class="hist">' + hist + '</ul>' + actions + '<div id="dMsg" class="mut"></div>';
   $('dlg').classList.add('open');
   $('dClose').onclick = closeDlg;
+  if ($('dSubmit')) $('dSubmit').onclick = () => moveClaim(c, 'submit');
+  if ($('dApprove')) {
+    $('dApprove').onclick = () => moveClaim(c, 'approve');
+    $('dReturn').onclick = () => moveClaim(c, 'return');
+    $('dReject').onclick = () => moveClaim(c, 'reject');
+  }
   if ($('dDelete')) $('dDelete').onclick = () => changeDeleted(c, true);
   if ($('dRestore')) $('dRestore').onclick = () => changeDeleted(c, false);
 }
@@ -578,6 +675,7 @@ function clearSession() {
     $(key + 'Msg').textContent = '';
     renderList(key);
   });
+  AP.rows = []; renderApprovals(); $('apMsg').textContent = '';
   closeDlg(); $('dlgBox').innerHTML = '';
   resetForm(); $('claimMsg').textContent = '';
   IM.wb = null; IM.out = null;
@@ -593,6 +691,6 @@ buildList('claims', 'كل التعويضات', 'عرض ومتابعة جميع �
 buildList('deleted', 'التعويضات المحذوفة', 'يمكن استرجاعها من هنا');
 applyPerms();
 const _show = window.show;
-window.show = id => { _show(id); if (id === 'claims' || id === 'deleted') loadList(id); };
+window.show = id => { _show(id); if (id === 'claims' || id === 'deleted') loadList(id); if (id === 'approvals') loadApprovals(); };
 </script>
 </body></html>
