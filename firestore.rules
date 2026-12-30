@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== Who is asking? =====
+    function signedIn() {
+      return request.auth != null;
+    }
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function active() {
+      return signedIn() && me().active == true;
+    }
+    function can(p) {
+      return active() && (p in me().permissions);
+    }
+    function isDev() {
+      return active() && me().role == 'developer';
+    }
+
+    // ===== Users: each user reads own profile, only the developer writes =====
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isDev());
+      allow write: if isDev();
+    }
+
+    // ===== Claims =====
+    match /claims/{claimId} {
+
+      // Fields the registration form may fill or edit
+      function formFields() {
+        return ['customerName','customerPhone','originBranch','customerLevel',
+          'shipmentNo','shipmentDate','shipmentAmountIQD','shipmentAmountUSD',
+          'claimType','claimReason','claimReasonRevised','compensationMethod',
+          'compensationIQD','compensationUSD','claimDate','investigator',
+          'compensatable','causeParties','causingBranch','causeNotes','dueOnMainBranch'];
+      }
+      function amountOk(d, f) {
+        return d.get(f, null) == null || (d[f] is number && d[f] >= 0);
+      }
+      function validForm(d) {
+        return d.customerName is string && d.customerName.size() > 0 && d.customerName.size() <= 200
+          && d.shipmentNo is string && d.shipmentNo.size() > 0 && d.shipmentNo.size() <= 40
+          && d.claimDate is string && d.claimDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && d.dueOnMainBranch is bool
+          && amountOk(d, 'shipmentAmountIQD') && amountOk(d, 'shipmentAmountUSD')
+          && amountOk(d, 'compensationIQD') && amountOk(d, 'compensationUSD');
+      }
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      // A history entry must carry the real user, the new stage and a sane time
+      function entryOk(h, stage) {
+        return h.keys().hasOnly(['stage','by','at','note'])
+          && h.by == request.auth.uid
+          && h.stage == stage
+          && h.note is string
+          && h.at is number
+          && h.at > request.time.toMillis() - 86400000
+          && h.at < request.time.toMillis() + 86400000;
+      }
+      // Exactly one new entry at the end, old entries untouched
+      function historyAppended() {
+        let old = resource.data.get('history', []);
+        let cur = request.resource.data.history;
+        return cur.size() == old.size() + 1
+          && cur[0:old.size()] == old
+          && entryOk(cur[old.size()], request.resource.data.stage);
+      }
+      function noteGiven() {
+        return request.resource.data.history[resource.data.get('history', []).size()].note.size() > 0;
+      }
+
+      // --- create: a draft whose number matches the counter in the same transaction ---
+      function validCreate() {
+        let d = request.resource.data;
+        return claimId.matches('[0-9]{6,9}')
+          && d.keys().hasOnly(formFields().concat(['claimNo','stage','deleted','createdBy','createdAt','history']))
+          && d.claimNo == claimId
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time
+          && d.stage == 'draft'
+          && d.deleted == false
+          && d.history.size() == 1
+          && entryOk(d.history[0], 'draft')
+          && validForm(d)
+          && getAfter(/databases/$(database)/documents/counters/$('claims-' + claimId[0:2])).data.last
+             == int(claimId[2:claimId.size()]);
+      }
+
+      // --- edit a draft, or send it to operations ---
+      function validEdit() {
+        return request.resource.data.stage in ['draft','awaitingOps']
+          && changed().hasOnly(formFields().concat(['stage','history']))
+          && validForm(request.resource.data)
+          && historyAppended();
+      }
+
+      // --- approvals ---
+      function stagePermission(s) {
+        return s == 'awaitingOps' ? 'approve.ops'
+          : s == 'awaitingAdmin' ? 'approve.admin'
+          : s == 'awaitingFinance' ? 'approve.finance'
+          : 'none';
+      }
+      function nextStage() {
+        return resource.data.stage == 'awaitingOps' ? 'awaitingAdmin'
+          : (resource.data.stage == 'awaitingAdmin' && resource.data.dueOnMainBranch == true) ? 'awaitingFinance'
+          : 'completed';
+      }
+      function validReview() {
+        let approvers = resource.data.get('approvers', []);
+        let after = request.resource.data;
+        return resource.data.stage in ['awaitingOps','awaitingAdmin','awaitingFinance']
+          && can(stagePermission(resource.data.stage))
+          && resource.data.createdBy != request.auth.uid
+          && changed().hasOnly(['stage','approvers','history'])
+          && historyAppended()
+          && (
+            // approve: one step forward, never twice by the same person
+            (after.stage == nextStage()
+              && !(request.auth.uid in approvers)
+              && after.approvers == approvers.concat([request.auth.uid]))
+            // reject: reason required
+            || (after.stage == 'rejected' && noteGiven()
+              && after.get('approvers', []) == approvers)
+            // return to draft: reason required, approvals start over
+            || (after.stage == 'draft' && noteGiven()
+              && after.approvers == [])
+          );
+      }
+
+      // --- soft delete / restore ---
+      function deleteKeysOnly() {
+        return changed().hasOnly(['deleted','deletedBy','deletedAt','deleteReason','history']);
+      }
+      function validDelete() {
+        return (!(resource.data.stage in ['completed','archived']) || isDev())
+          && deleteKeysOnly()
+          && request.resource.data.deletedBy == request.auth.uid
+          && request.resource.data.deletedAt == request.time
+          && request.resource.data.deleteReason is string
+          && request.resource.data.deleteReason.size() > 0
+          && historyAppended();
+      }
+      function validRestore() {
+        return deleteKeysOnly()
+          && historyAppended();
+      }
+
+      allow read: if can('claims.view')
+        && (resource.data.deleted == false || can('claims.delete'));
+      allow create: if can('claims.create') && validCreate();
+      // Cheap checks first, so only ONE of the four paths is fully evaluated
+      // (Firestore stops a request after 1000 evaluated expressions)
+      function sameDeleted() {
+        return resource.data.deleted == false && request.resource.data.deleted == false;
+      }
+      allow update: if sameDeleted() && resource.data.stage == 'draft'
+        && can('claims.edit') && validEdit();
+      allow update: if sameDeleted() && resource.data.stage != 'draft'
+        && validReview();
+      allow update: if resource.data.deleted == false && request.resource.data.deleted == true
+        && can('claims.delete') && validDelete();
+      allow update: if resource.data.deleted == true && request.resource.data.deleted == false
+        && can('claims.delete') && validRestore();
+      allow delete: if false;
+    }
+
+    // ===== Claim number counters: +1 only, together with the claim itself =====
+    match /counters/{cid} {
+      function claimSaved() {
+        return existsAfter(/databases/$(database)/documents/claims/$(cid[7:9] + string(request.resource.data.last)));
+      }
+      function counterOk() {
+        return can('claims.create') && cid.matches('claims-[0-9]{2}')
+          && request.resource.data.keys().hasOnly(['last'])
+          && claimSaved();
+      }
+      allow read: if can('claims.create') && cid.matches('claims-[0-9]{2}');
+      allow create: if counterOk() && request.resource.data.last == 1001;
+      allow update: if counterOk() && request.resource.data.last == resource.data.last + 1;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
